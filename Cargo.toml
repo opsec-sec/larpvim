@@ -1,0 +1,12 @@
+[package]
+name = "larpvim"
+version = "0.3.0"
+edition = "2021"
+description = "Reveal a source file as you type in a standalone Neovim-style terminal"
+
+[dependencies]
+libc = "0.2"
+unicode-width = "0.1"
+
+[profile.release]
+strip = true

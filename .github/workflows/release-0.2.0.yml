@@ -1,0 +1,30 @@
+name: Publish LarpVim v0.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.2.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release --locked
+          python3 tests/terminal.py
+          tar -czf larpvim-linux-x86_64.tar.gz README.md README.ru.md -C target/release larpvim
+          sha256sum larpvim-linux-x86_64.tar.gz > SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2.0 larpvim-linux-x86_64.tar.gz SHA256SUMS \
+            --target "$GITHUB_SHA" --title 'LarpVim v0.2.0' \
+            --notes 'Standalone Linux x86-64 build. No Neovim, Lua or Rust installation required. Extract the archive and run `./larpvim path/to/file`. Existing progress is preserved. F6 reveals a line, F5 resets progress and Esc exits.'
